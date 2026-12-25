@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "dressup",
+  "version": "${version}",
+  "name": "Mini Zombie Dress-Up",
+  "description": "Pick up a baby zombie and dress it in funny clothes from a radial menu. Dressed zombies turn friendly.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["dressup.DressUp"], "client": ["dressup.client.DressUpClient"] },
+  "mixins": ["dressup.mixins.json", { "config": "dressup.client.mixins.json", "environment": "client" }],
+  "depends": { "fabricloader": ">=0.14.21", "minecraft": "1.20.1", "java": ">=17", "fabric-api": "*" }
+}

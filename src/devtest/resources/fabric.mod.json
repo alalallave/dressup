@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"dressup_devtest","version":"1","entrypoints":{"client":["devtest.DevTest"]},"depends":{"dressup":"*"}}

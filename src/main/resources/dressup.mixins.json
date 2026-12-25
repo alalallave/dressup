@@ -1,0 +1,2 @@
+{ "required": true, "package": "dressup.mixin", "compatibilityLevel": "JAVA_17",
+  "mixins": ["ZombieEntityMixin", "MobEntityMixin", "EntityMixin"], "injectors": { "defaultRequire": 1 } }

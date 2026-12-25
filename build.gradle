@@ -1,0 +1,38 @@
+plugins { id 'fabric-loom' version '1.11.8' }
+version = '1.0.0'
+group = 'dressup'
+base { archivesName = 'dressup-fabric-1.20.1' }
+sourceSets {
+  devtest { compileClasspath += main.compileClasspath + main.output; runtimeClasspath += main.runtimeClasspath + main.output }
+}
+configurations { prodMods { transitive = false } }
+repositories { exclusiveContent { forRepository { maven { url 'https://api.modrinth.com/maven' } }
+  filter { includeGroup 'maven.modrinth' } } }
+dependencies {
+  prodMods 'net.fabricmc.fabric-api:fabric-api:0.92.2+1.20.1'
+  prodMods 'maven.modrinth:bbs-mod:2.3.1-1.20.1'
+  prodMods 'maven.modrinth:sodium:mc1.20.1-0.5.13-fabric'
+  prodMods 'maven.modrinth:iris:1.7.6+1.20.1'
+  minecraft 'com.mojang:minecraft:1.20.1'
+  mappings 'net.fabricmc:yarn:1.20.1+build.10:v2'
+  modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+  modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.2+1.20.1'
+}
+loom { runs { devtest { client(); source sourceSets.devtest; name 'devtest'; runDir 'run'; vmArgs '-Xmx2500M'; programArgs '--width','1280','--height','720' } } }
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
+tasks.withType(JavaCompile).configureEach { it.options.release = 17; it.options.encoding = 'UTF-8' }
+java { withSourcesJar() }
+jar { from('LICENSE') }
+
+// Runs the release jar in a normal (not development) client together with BBS, Sodium and Iris.
+def devtestJar = tasks.register('devtestJar', Jar) { from sourceSets.devtest.output; archiveClassifier = 'devtest-dev'; destinationDirectory = layout.buildDirectory.dir('devlibs') }
+def remapDevtest = tasks.register('remapDevtestJar', net.fabricmc.loom.task.RemapJarTask) {
+  inputFile = devtestJar.flatMap { it.archiveFile }; archiveClassifier = 'devtest'; addNestedDependencies = false
+  destinationDirectory = layout.buildDirectory.dir('devtest'); classpath.from sourceSets.devtest.compileClasspath }
+tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+  mods.from remapDevtest, configurations.prodMods
+  useXVFB = false
+  runDir = file('run')
+  jvmArgs.addAll '-Xmx2500M', '-Dsodium.checks.issue2561=false'
+  programArgs.addAll '--width', '1280', '--height', '720'
+}
